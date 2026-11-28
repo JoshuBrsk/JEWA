@@ -36,4 +36,4 @@ La aplicación web y la base de datos SQL Server se encuentran alojadas en Monst
 
 URL de acceso:
 
-<http://jewa.runasp.net/Usuarios>
+<http://jewa.runasp.net>
