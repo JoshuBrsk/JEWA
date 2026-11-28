@@ -1,0 +1,46 @@
+@* Campos compartidos por Create y Edit *@
+@model JEWA.Web.Models.CitaFormViewModel
+@{
+    var mascota = (JEWA.Web.Models.MascotaOpcion)ViewBag.Mascota;
+}
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+<input type="hidden" asp-for="MascotaId" />
+
+<p class="mb-3">
+    <strong>Mascota:</strong> @mascota.Nombre (@mascota.Especie, @mascota.Raza)
+    <br />
+    <strong>Dueño:</strong> @mascota.Cliente
+</p>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <label asp-for="FechaHora" class="form-label"></label>
+        <input asp-for="FechaHora" type="datetime-local" class="form-control" />
+        <div class="form-text">Cada cita ocupa 30 minutos.</div>
+        <span asp-validation-for="FechaHora" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="VeterinarioId" class="form-label"></label>
+        <select asp-for="VeterinarioId" asp-items="ViewBag.Veterinarios" class="form-select">
+            <option value="">Selecciona...</option>
+        </select>
+        <span asp-validation-for="VeterinarioId" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="TipoCitaId" class="form-label"></label>
+        <select asp-for="TipoCitaId" asp-items="ViewBag.Tipos" class="form-select">
+            <option value="">Selecciona...</option>
+        </select>
+        <span asp-validation-for="TipoCitaId" class="text-danger"></span>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="Motivo" class="form-label"></label>
+        <input asp-for="Motivo" class="form-control" maxlength="200" />
+        <span asp-validation-for="Motivo" class="text-danger"></span>
+    </div>
+</div>

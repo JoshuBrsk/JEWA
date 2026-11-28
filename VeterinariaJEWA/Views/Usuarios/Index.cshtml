@@ -1,0 +1,123 @@
+@model JEWA.Web.Models.UsuarioIndexViewModel
+@{
+    ViewData["Title"] = "Usuarios";
+    var hayFiltro = !string.IsNullOrWhiteSpace(Model.Texto);
+    var actualId = ViewData["UsuarioActualId"] as int?;
+}
+
+@* Los mensajes de TempData (Exito / Error) los muestra _Alertas desde el layout. *@
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Usuarios</h1>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-1"></i>Nuevo usuario
+    </a>
+</div>
+
+<form asp-action="Index" method="get" class="row g-2 mb-4">
+    <div class="col-md-6">
+        <input type="search" name="texto" value="@Model.Texto" maxlength="100"
+               class="form-control" aria-label="Buscar usuarios"
+               placeholder="Buscar por usuario, correo o rol" />
+    </div>
+    <div class="col-auto">
+        <select name="soloActivos" class="form-select" aria-label="Estado">
+            <option value="true" selected="@Model.SoloActivos">Solo activos</option>
+            <option value="false" selected="@(!Model.SoloActivos)">Todos</option>
+        </select>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-secondary">
+            <i class="bi bi-search me-1"></i>Buscar
+        </button>
+        <a asp-action="Index" class="btn btn-link">Limpiar</a>
+    </div>
+</form>
+
+@if (Model.Usuarios.Count == 0)
+{
+    <p class="text-muted">
+        @if (hayFiltro)
+        {
+            <text>No hay usuarios que coincidan con la búsqueda.</text>
+        }
+        else if (Model.SoloActivos)
+        {
+            <text>No hay usuarios activos. Elige «Todos» para ver también los inactivos.</text>
+        }
+        else
+        {
+            <text>Todavía no hay usuarios.</text>
+        }
+    </p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Usuario</th>
+                    <th>Correo</th>
+                    <th>Rol</th>
+                    <th>Estado</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var u in Model.Usuarios)
+                {
+                    var esElMismo = actualId == u.UsuarioId;
+                    <tr class="@(u.Activo ? "" : "table-secondary")">
+                        <td>
+                            <a asp-action="Details" asp-route-id="@u.UsuarioId">@u.NombreUsuario</a>
+                            @if (esElMismo)
+                            {
+                                <span class="text-muted small">(tú)</span>
+                            }
+                        </td>
+                        <td>@u.Correo</td>
+                        <td>@u.Rol</td>
+                        <td>
+                            @if (u.Activo)
+                            {
+                                <span class="badge bg-success">Activo</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Inactivo</span>
+                            }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Edit" asp-route-id="@u.UsuarioId"
+                               class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil me-1"></i>Editar
+                            </a>
+
+                            @if (!esElMismo)
+                            {
+                                <form asp-action="CambiarEstado" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@u.UsuarioId" />
+                                    <input type="hidden" name="activo" value="@(u.Activo ? "false" : "true")" />
+                                    @if (u.Activo)
+                                    {
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                onclick="return confirm('¿Desactivar este usuario? Ya no podrá iniciar sesión.');">
+                                            <i class="bi bi-person-x me-1"></i>Desactivar
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button type="submit" class="btn btn-sm btn-outline-success">
+                                            <i class="bi bi-person-check me-1"></i>Reactivar
+                                        </button>
+                                    }
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

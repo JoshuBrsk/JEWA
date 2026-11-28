@@ -1,0 +1,32 @@
+﻿@* Para usarlo, en la vista de login:  @{ Layout = "_LoginLayout"; ViewData["Title"] = "Iniciar sesión"; } *@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Veterinaria JEWA</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <main class="login-page">
+        <div class="login-card">
+            <div class="brand px-0 pt-0">
+                <span class="brand-mark"><i class="bi bi-heart-pulse-fill"></i></span>
+                <span>
+                    <span class="brand-name d-block">Veterinaria JEWA</span>
+                    <span class="brand-sub d-block">Gestión de la clínica</span>
+                </span>
+            </div>
+
+            <partial name="_Alertas" />
+            @RenderBody()
+        </div>
+    </main>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

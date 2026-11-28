@@ -1,0 +1,45 @@
+@* Campos compartidos por Create y Edit *@
+@model JEWA.Web.Models.ConsultaDatosViewModel
+
+<div class="row g-3">
+    <div class="col-12">
+        <label asp-for="Motivo" class="form-label"></label>
+        <input asp-for="Motivo" class="form-control" maxlength="200" />
+        <span asp-validation-for="Motivo" class="text-danger"></span>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="Observaciones" class="form-label"></label>
+        <textarea asp-for="Observaciones" class="form-control" rows="3" maxlength="500"></textarea>
+        <span asp-validation-for="Observaciones" class="text-danger"></span>
+    </div>
+</div>
+
+<h2 class="h5 mt-4 mb-1">Signos vitales</h2>
+<p class="text-muted small mb-3">Opcionales. Si los dejas vacíos, la consulta se guarda sin signos vitales.</p>
+
+<div class="row g-3">
+    <div class="col-6 col-md-3">
+        <label asp-for="PesoKg" class="form-label"></label>
+        <input asp-for="PesoKg" class="form-control" inputmode="decimal" />
+        <span asp-validation-for="PesoKg" class="text-danger"></span>
+    </div>
+
+    <div class="col-6 col-md-3">
+        <label asp-for="TemperaturaC" class="form-label"></label>
+        <input asp-for="TemperaturaC" class="form-control" inputmode="decimal" />
+        <span asp-validation-for="TemperaturaC" class="text-danger"></span>
+    </div>
+
+    <div class="col-6 col-md-3">
+        <label asp-for="FrecuenciaCardiaca" class="form-label"></label>
+        <input asp-for="FrecuenciaCardiaca" class="form-control" inputmode="numeric" />
+        <span asp-validation-for="FrecuenciaCardiaca" class="text-danger"></span>
+    </div>
+
+    <div class="col-6 col-md-3">
+        <label asp-for="FrecuenciaRespiratoria" class="form-label"></label>
+        <input asp-for="FrecuenciaRespiratoria" class="form-control" inputmode="numeric" />
+        <span asp-validation-for="FrecuenciaRespiratoria" class="text-danger"></span>
+    </div>
+</div>

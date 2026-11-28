@@ -1,0 +1,57 @@
+@model JEWA.Web.Models.SeleccionarMascotaViewModel
+@{
+    ViewData["Title"] = "Nueva cita";
+}
+
+<h1 class="h3 mb-3">Nueva cita: elige la mascota</h1>
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+<form asp-action="SeleccionarMascota" method="get" class="row g-2 mb-4">
+    <div class="col-md-6">
+        <input type="search" name="texto" value="@Model.Texto" maxlength="100"
+               class="form-control" aria-label="Buscar mascotas"
+               placeholder="Buscar por mascota, cliente, raza o especie" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-secondary">
+            <i class="bi bi-search me-1"></i>Buscar
+        </button>
+        <a asp-action="Index" class="btn btn-link">Cancelar</a>
+    </div>
+</form>
+
+@if (!Model.Mascotas.Any())
+{
+    <p class="text-muted">No hay mascotas activas que coincidan.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Mascota</th>
+                    <th>Cliente</th>
+                    <th>Especie</th>
+                    <th>Raza</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var m in Model.Mascotas)
+                {
+                    <tr>
+                        <td>@m.Nombre</td>
+                        <td>@m.Cliente</td>
+                        <td>@m.Especie</td>
+                        <td>@m.Raza</td>
+                        <td class="text-end">
+                            <a asp-action="Create" asp-route-mascotaId="@m.MascotaId" class="btn btn-sm btn-primary">Elegir</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

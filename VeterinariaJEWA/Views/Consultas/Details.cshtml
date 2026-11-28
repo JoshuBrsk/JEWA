@@ -1,0 +1,255 @@
+@using JEWA.Web.Models
+@model ConsultaDetalle
+@{
+    ViewData["Title"] = "Consulta #" + Model.ConsultaId;
+    var fecha = Model.Fecha.ToString("dd/MM/yyyy HH:mm");
+}
+
+@* Los mensajes de TempData (Exito / Error) los muestra _Alertas desde el layout. *@
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Consulta #@Model.ConsultaId</h1>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.ConsultaId" class="btn btn-outline-primary">
+            <i class="bi bi-pencil me-1"></i>Editar datos
+        </a>
+        <a asp-action="Index" asp-route-mascotaId="@Model.MascotaId" class="btn btn-outline-secondary">
+            <i class="bi bi-journal-medical me-1"></i>Historial de la mascota
+        </a>
+    </div>
+</div>
+
+@* ---------- Datos generales ---------- *@
+<div class="card mb-4">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Mascota</dt>
+            <dd class="col-sm-9">@Model.Mascota <span class="text-muted">(@Model.Especie, @Model.Raza)</span></dd>
+
+            <dt class="col-sm-3">Dueño</dt>
+            <dd class="col-sm-9">@Model.Cliente</dd>
+
+            <dt class="col-sm-3">Veterinario</dt>
+            <dd class="col-sm-9">@Model.Veterinario</dd>
+
+            <dt class="col-sm-3">Fecha</dt>
+            <dd class="col-sm-9">@fecha</dd>
+
+            @if (Model.CitaId is not null)
+            {
+                <dt class="col-sm-3">Cita</dt>
+                <dd class="col-sm-9">Cita número @Model.CitaId</dd>
+            }
+
+            <dt class="col-sm-3">Motivo</dt>
+            <dd class="col-sm-9">@Model.Motivo</dd>
+
+            <dt class="col-sm-3">Observaciones</dt>
+            <dd class="col-sm-9 mb-0">@(string.IsNullOrWhiteSpace(Model.Observaciones) ? "Sin observaciones" : Model.Observaciones)</dd>
+        </dl>
+    </div>
+</div>
+
+@* ---------- Signos vitales ---------- *@
+<div class="card mb-4">
+    <div class="card-header">Signos vitales</div>
+    <div class="card-body">
+        <div class="row text-center g-3">
+            <div class="col-6 col-md-3">
+                <div class="text-muted small">Peso</div>
+                <div class="fs-5">@(Model.PesoKg is null ? "—" : Model.PesoKg.Value.ToString("0.##") + " kg")</div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="text-muted small">Temperatura</div>
+                <div class="fs-5">@(Model.TemperaturaC is null ? "—" : Model.TemperaturaC.Value.ToString("0.#") + " °C")</div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="text-muted small">Frecuencia cardíaca</div>
+                <div class="fs-5">@(Model.FrecuenciaCardiaca is null ? "—" : Model.FrecuenciaCardiaca + " lpm")</div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="text-muted small">Frecuencia respiratoria</div>
+                <div class="fs-5">@(Model.FrecuenciaRespiratoria is null ? "—" : Model.FrecuenciaRespiratoria + " rpm")</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* ---------- Diagnósticos ---------- *@
+<div class="card mb-4">
+    <div class="card-header">Diagnósticos</div>
+    <div class="card-body">
+        @if (Model.Diagnosticos.Count == 0)
+        {
+            <p class="text-muted">Todavía no hay diagnósticos.</p>
+        }
+        else
+        {
+            <ul class="list-group mb-3">
+                @foreach (var d in Model.Diagnosticos)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-start gap-3">
+                        <span>@d.Descripcion</span>
+                        <form asp-action="EliminarDiagnostico" method="post" class="flex-shrink-0">
+                            <input type="hidden" name="consultaId" value="@Model.ConsultaId" />
+                            <input type="hidden" name="diagnosticoId" value="@d.DiagnosticoId" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                    aria-label="Eliminar diagnóstico"
+                                    onclick="return confirm('¿Eliminar este diagnóstico?');">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </li>
+                }
+            </ul>
+        }
+
+        <form asp-action="AgregarDiagnostico" method="post" class="row g-2">
+            <input type="hidden" name="consultaId" value="@Model.ConsultaId" />
+            <div class="col">
+                <input type="text" name="descripcion" maxlength="500" class="form-control"
+                       aria-label="Nuevo diagnóstico" placeholder="Escribe un diagnóstico" />
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-plus-lg me-1"></i>Agregar diagnóstico
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@* ---------- Tratamientos y medicamentos ---------- *@
+<div class="card mb-4">
+    <div class="card-header">Tratamientos</div>
+    <div class="card-body">
+        @if (Model.Tratamientos.Count == 0)
+        {
+            <p class="text-muted">Todavía no hay tratamientos.</p>
+        }
+
+        @foreach (var t in Model.Tratamientos)
+        {
+            var medicamentos = Model.MedicamentosDe(t.TratamientoId).ToList();
+
+            <div class="border rounded p-3 mb-3">
+                <div class="d-flex justify-content-between align-items-start gap-3">
+                    <strong>@t.Descripcion</strong>
+
+                    @if (medicamentos.Count == 0)
+                    {
+                        <form asp-action="EliminarTratamiento" method="post" class="flex-shrink-0">
+                            <input type="hidden" name="consultaId" value="@Model.ConsultaId" />
+                            <input type="hidden" name="tratamientoId" value="@t.TratamientoId" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                    aria-label="Eliminar tratamiento"
+                                    onclick="return confirm('¿Eliminar este tratamiento?');">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <span class="text-muted small text-end">Quita sus medicamentos para poder eliminarlo.</span>
+                    }
+                </div>
+
+                @if (medicamentos.Count > 0)
+                {
+                    <div class="table-responsive mt-3">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Medicamento</th>
+                                    <th>Cantidad</th>
+                                    <th>Dosis</th>
+                                    <th>Frecuencia</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var med in medicamentos)
+                                {
+                                    <tr>
+                                        <td>@med.Producto</td>
+                                        <td>@med.Cantidad</td>
+                                        <td>@med.Dosis</td>
+                                        <td>@(string.IsNullOrWhiteSpace(med.Frecuencia) ? "—" : med.Frecuencia)</td>
+                                        <td class="text-end">
+                                            <form asp-action="QuitarMedicamento" method="post" class="d-inline">
+                                                <input type="hidden" name="consultaId" value="@Model.ConsultaId" />
+                                                <input type="hidden" name="tratamientoId" value="@t.TratamientoId" />
+                                                <input type="hidden" name="productoId" value="@med.ProductoId" />
+                                                <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                        onclick="return confirm('¿Quitar este medicamento? La cantidad volverá al inventario.');">
+                                                    <i class="bi bi-x-lg me-1"></i>Quitar
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+
+                @if (Model.MedicamentosDisponibles.Count > 0)
+                {
+                    <form asp-action="AgregarMedicamento" method="post" class="row g-2 mt-2">
+                        <input type="hidden" name="consultaId" value="@Model.ConsultaId" />
+                        <input type="hidden" name="tratamientoId" value="@t.TratamientoId" />
+
+                        <div class="col-md-4">
+                            <select name="productoId" class="form-select" aria-label="Medicamento">
+                                <option value="">Selecciona un medicamento</option>
+                                @foreach (var op in Model.MedicamentosDisponibles)
+                                {
+                                    <option value="@op.ProductoId">@op.Nombre (stock: @op.Stock)</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <input type="number" name="cantidad" min="1" max="1000" class="form-control"
+                                   aria-label="Cantidad" placeholder="Cantidad" />
+                        </div>
+                        <div class="col-md-3">
+                            <input type="text" name="dosis" maxlength="100" class="form-control"
+                                   aria-label="Dosis" placeholder="Dosis, ej. 1 tableta" />
+                        </div>
+                        <div class="col-md-3">
+                            <input type="text" name="frecuencia" maxlength="100" class="form-control"
+                                   aria-label="Frecuencia" placeholder="Frecuencia, ej. cada 8 h" />
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-capsule me-1"></i>Agregar medicamento
+                            </button>
+                            <span class="text-muted small ms-2">La cantidad se descuenta del inventario.</span>
+                        </div>
+                    </form>
+                }
+                else
+                {
+                    <p class="text-muted small mt-3 mb-0">No hay medicamentos con stock disponible en el inventario.</p>
+                }
+            </div>
+        }
+
+        <form asp-action="AgregarTratamiento" method="post" class="row g-2">
+            <input type="hidden" name="consultaId" value="@Model.ConsultaId" />
+            <div class="col">
+                <input type="text" name="descripcion" maxlength="500" class="form-control"
+                       aria-label="Nuevo tratamiento" placeholder="Escribe un tratamiento" />
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-plus-lg me-1"></i>Agregar tratamiento
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<a asp-action="Index" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left me-1"></i>Volver a consultas
+</a>

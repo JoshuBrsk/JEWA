@@ -1,0 +1,16 @@
+@model JEWA.Web.Models.Cliente
+@{
+    ViewData["Title"] = "Editar cliente";
+}
+
+<h1 class="h3 mb-3">Editar cliente</h1>
+
+<form asp-action="Edit" asp-route-id="@Model.ClienteId" method="post">
+    <input type="hidden" asp-for="ClienteId" />
+    <partial name="_Form" model="Model" />
+
+    <div class="mt-4">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Guardar cambios</button>
+        <a asp-action="Details" asp-route-id="@Model.ClienteId" class="btn btn-outline-secondary">Cancelar</a>
+    </div>
+</form>

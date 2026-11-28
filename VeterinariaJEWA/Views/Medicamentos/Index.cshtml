@@ -1,0 +1,118 @@
+@model JEWA.Web.Models.MedicamentoIndexViewModel
+@{
+    ViewData["Title"] = "Medicamentos";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Medicamentos</h1>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-1"></i>Nuevo medicamento
+    </a>
+</div>
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+<form asp-action="Index" method="get" class="row g-2 mb-4">
+    <div class="col-md-5">
+        <input type="search" name="texto" value="@Model.Texto" maxlength="100"
+               class="form-control" aria-label="Buscar medicamentos"
+               placeholder="Buscar por nombre" />
+    </div>
+    <div class="col-auto">
+        <select name="soloActivos" class="form-select" aria-label="Estado">
+            <option value="true" selected="@Model.SoloActivos">Solo activos</option>
+            <option value="false" selected="@(!Model.SoloActivos)">Todos</option>
+        </select>
+    </div>
+    <div class="col-auto">
+        <select name="soloStockBajo" class="form-select" aria-label="Stock">
+            <option value="false" selected="@(!Model.SoloStockBajo)">Cualquier stock</option>
+            <option value="true" selected="@Model.SoloStockBajo">Solo stock bajo</option>
+        </select>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-secondary">
+            <i class="bi bi-search me-1"></i>Buscar
+        </button>
+        <a asp-action="Index" class="btn btn-link">Limpiar</a>
+    </div>
+</form>
+
+@if (Model.Medicamentos.Count == 0)
+{
+    <p class="text-muted">No hay medicamentos para los filtros elegidos.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Medicamento</th>
+                    <th>Stock</th>
+                    <th>Stock mínimo</th>
+                    <th>Precio</th>
+                    <th>Estado</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var m in Model.Medicamentos)
+                {
+                    <tr class="@(m.Activo ? "" : "table-secondary")">
+                        <td>
+                            <a asp-action="Details" asp-route-id="@m.ProductoId">@m.Nombre</a>
+                        </td>
+                        <td>
+                            @m.Stock
+                            @if (m.StockBajo)
+                            {
+                                <span class="badge bg-warning text-dark ms-1">Bajo</span>
+                            }
+                        </td>
+                        <td>@m.StockMinimo</td>
+                        <td>@m.Precio?.ToString("N2")</td>
+                        <td>
+                            @if (m.Activo)
+                            {
+                                <span class="badge bg-success">Activo</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Inactivo</span>
+                            }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Edit" asp-route-id="@m.ProductoId"
+                               class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil me-1"></i>Editar
+                            </a>
+
+                            <form asp-action="CambiarEstado" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@m.ProductoId" />
+                                <input type="hidden" name="activo" value="@(m.Activo ? "false" : "true")" />
+                                @if (m.Activo)
+                                {
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"
+                                            onclick="return confirm('¿Desactivar este medicamento?');">
+                                        <i class="bi bi-x-circle me-1"></i>Desactivar
+                                    </button>
+                                }
+                                else
+                                {
+                                    <button type="submit" class="btn btn-sm btn-outline-success">
+                                        <i class="bi bi-check-circle me-1"></i>Reactivar
+                                    </button>
+                                }
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <p class="text-muted small">
+        Se muestran hasta 100 resultados. Usa el buscador para acotar la lista.
+    </p>
+}

@@ -1,0 +1,42 @@
+@model JEWA.Web.Models.Cliente
+@{
+    ViewData["Title"] = Model.NombreCompleto;
+}
+
+@* El mensaje de éxito al crear/editar lo muestra _Alertas desde el layout. *@
+
+<div class="d-flex align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">@Model.NombreCompleto</h1>
+    @if (Model.Activo)
+    {
+        <span class="badge bg-success">Activo</span>
+    }
+    else
+    {
+        <span class="badge bg-secondary">Inactivo</span>
+    }
+</div>
+
+
+<dl class="row">
+    <dt class="col-sm-3">Teléfono</dt>
+    <dd class="col-sm-9">@Model.Telefono</dd>
+
+    <dt class="col-sm-3">Correo</dt>
+    <dd class="col-sm-9">@(string.IsNullOrEmpty(Model.Correo) ? "Sin correo" : Model.Correo)</dd>
+
+    <dt class="col-sm-3">Dirección</dt>
+    <dd class="col-sm-9">@(string.IsNullOrEmpty(Model.Direccion) ? "Sin dirección" : Model.Direccion)</dd>
+</dl>
+
+@await Component.InvokeAsync("MascotasDeCliente", new { clienteId = Model.ClienteId, clienteActivo = Model.Activo })
+
+
+<div class="mt-4">
+    <a asp-action="Edit" asp-route-id="@Model.ClienteId" class="btn btn-primary">
+        <i class="bi bi-pencil me-1"></i>Editar
+    </a>
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Volver al listado
+    </a>
+</div>

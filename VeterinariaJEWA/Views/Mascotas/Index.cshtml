@@ -1,0 +1,133 @@
+@model JEWA.Web.Models.MascotaIndexViewModel
+@{
+    ViewData["Title"] = "Mascotas";
+    var hayFiltro = !string.IsNullOrWhiteSpace(Model.Texto);
+    var puedeEditar = User.IsInRole("Administrador") || User.IsInRole("Recepcionista");
+}
+
+@* Los mensajes de TempData (Exito / Error) los muestra _Alertas desde el layout. *@
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Mascotas</h1>
+    @if (puedeEditar)
+    {
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>Nueva mascota
+        </a>
+    }
+</div>
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+<form asp-action="Index" method="get" class="row g-2 mb-4">
+    <div class="col-md-6">
+        <input type="search" name="texto" value="@Model.Texto" maxlength="100"
+               class="form-control" aria-label="Buscar mascotas"
+               placeholder="Buscar por nombre, dueño, raza o especie" />
+    </div>
+    <div class="col-auto">
+        <select name="soloActivos" class="form-select" aria-label="Estado">
+            <option value="true" selected="@Model.SoloActivos">Solo activas</option>
+            <option value="false" selected="@(!Model.SoloActivos)">Todas</option>
+        </select>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-secondary">
+            <i class="bi bi-search me-1"></i>Buscar
+        </button>
+        <a asp-action="Index" class="btn btn-link">Limpiar</a>
+    </div>
+</form>
+
+@if (Model.Mascotas.Count == 0)
+{
+    <p class="text-muted">
+        @if (hayFiltro)
+        {
+            <text>No hay mascotas que coincidan con la búsqueda.</text>
+        }
+        else if (Model.SoloActivos)
+        {
+            <text>No hay mascotas activas. Elige «Todas» para ver también las inactivas.</text>
+        }
+        else
+        {
+            <text>Todavía no hay mascotas registradas.</text>
+        }
+    </p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Mascota</th>
+                    <th>Especie / raza</th>
+                    <th>Sexo</th>
+                    <th>Edad</th>
+                    <th>Dueño</th>
+                    <th>Estado</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var m in Model.Mascotas)
+                {
+                    <tr class="@(m.Activo ? "" : "table-secondary")">
+                        <td>
+                            <a asp-action="Details" asp-route-id="@m.MascotaId">@m.Nombre</a>
+                        </td>
+                        <td>@m.Especie · @m.Raza</td>
+                        <td>@m.SexoTexto</td>
+                        <td>@m.Edad</td>
+                        <td>
+                            <a asp-controller="Clientes" asp-action="Details" asp-route-id="@m.ClienteId">@m.Cliente</a>
+                        </td>
+                        <td>
+                            @if (m.Activo)
+                            {
+                                <span class="badge bg-success">Activa</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Inactiva</span>
+                            }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            @if (puedeEditar)
+                            {
+                                <a asp-action="Edit" asp-route-id="@m.MascotaId"
+                                   class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-pencil me-1"></i>Editar
+                                </a>
+
+                                <form asp-action="CambiarEstado" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@m.MascotaId" />
+                                    <input type="hidden" name="activo" value="@(m.Activo ? "false" : "true")" />
+                                    @if (m.Activo)
+                                    {
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                onclick="return confirm('¿Desactivar esta mascota?');">
+                                            <i class="bi bi-x-circle me-1"></i>Desactivar
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button type="submit" class="btn btn-sm btn-outline-success">
+                                            <i class="bi bi-check-circle me-1"></i>Reactivar
+                                        </button>
+                                    }
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <p class="text-muted small">
+        Se muestran hasta 100 resultados. Usa el buscador para acotar la lista.
+    </p>
+}

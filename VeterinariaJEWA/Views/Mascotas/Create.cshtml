@@ -1,0 +1,45 @@
+@model JEWA.Web.Models.MascotaCrearViewModel
+@{
+    ViewData["Title"] = "Nueva mascota";
+}
+
+<h1 class="h3 mb-3">Nueva mascota</h1>
+
+<form asp-action="Create" method="post">
+    <input type="hidden" asp-for="ClienteFijo" />
+
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <div class="row g-3">
+        @if (Model.ClienteFijo)
+        {
+            @* El cliente viene de su ficha: se muestra, pero no se cambia *@
+            <input type="hidden" asp-for="ClienteId" />
+            <div class="col-md-6">
+                <label class="form-label">Dueño</label>
+                <input class="form-control" value="@Model.ClienteNombre" disabled />
+            </div>
+        }
+        else
+        {
+            <div class="col-md-6">
+                <label asp-for="ClienteId" class="form-label"></label>
+                <select asp-for="ClienteId" asp-items="Model.Clientes" class="form-select">
+                    <option value="">Selecciona un cliente</option>
+                </select>
+                <span asp-validation-for="ClienteId" class="text-danger"></span>
+            </div>
+        }
+
+        <partial name="_Form" model="Model" />
+    </div>
+
+    <div class="mt-4">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Guardar mascota</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

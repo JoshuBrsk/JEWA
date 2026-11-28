@@ -1,0 +1,45 @@
+@model JEWA.Web.Models.UsuarioCrearViewModel
+@{
+    ViewData["Title"] = "Nuevo usuario";
+}
+
+<h1 class="h3 mb-3">Nuevo usuario</h1>
+
+<form asp-action="Create" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="NombreUsuario" class="form-label"></label>
+            <input asp-for="NombreUsuario" class="form-control" maxlength="50" autocomplete="off" autofocus />
+            <div class="form-text">De 3 a 50 caracteres: letras, números, punto, guion o guion bajo.</div>
+            <span asp-validation-for="NombreUsuario" class="text-danger"></span>
+        </div>
+
+        <partial name="_Form" model="Model" />
+
+        <div class="w-100 m-0"></div>
+
+        <div class="col-md-6">
+            <label asp-for="Contrasena" class="form-label"></label>
+            <input asp-for="Contrasena" class="form-control" maxlength="72" autocomplete="new-password" />
+            <div class="form-text">Mínimo 8 caracteres, con al menos una letra y un número.</div>
+            <span asp-validation-for="Contrasena" class="text-danger"></span>
+        </div>
+
+        <div class="col-md-6">
+            <label asp-for="ConfirmarContrasena" class="form-label"></label>
+            <input asp-for="ConfirmarContrasena" class="form-control" maxlength="72" autocomplete="new-password" />
+            <span asp-validation-for="ConfirmarContrasena" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Guardar usuario</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

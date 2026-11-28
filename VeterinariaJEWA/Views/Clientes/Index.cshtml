@@ -1,0 +1,116 @@
+@model JEWA.Web.Models.ClienteIndexViewModel
+@{
+    ViewData["Title"] = "Clientes";
+    var hayFiltro = !string.IsNullOrWhiteSpace(Model.Texto);
+}
+
+@* Los mensajes de TempData (Exito / Error) los muestra _Alertas desde el layout. *@
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Clientes</h1>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-1"></i>Nuevo cliente
+    </a>
+</div>
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+<form asp-action="Index" method="get" class="row g-2 mb-4">
+    <div class="col-md-6">
+        <input type="search" name="texto" value="@Model.Texto" maxlength="100"
+               class="form-control" aria-label="Buscar clientes"
+               placeholder="Buscar por nombre, teléfono o correo" />
+    </div>
+    <div class="col-auto">
+        <select name="soloActivos" class="form-select" aria-label="Estado">
+            <option value="true" selected="@Model.SoloActivos">Solo activos</option>
+            <option value="false" selected="@(!Model.SoloActivos)">Todos</option>
+        </select>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-secondary">
+            <i class="bi bi-search me-1"></i>Buscar
+        </button>
+        <a asp-action="Index" class="btn btn-link">Limpiar</a>
+    </div>
+</form>
+
+@if (Model.Clientes.Count == 0)
+{
+    <p class="text-muted">
+        @if (hayFiltro)
+        {
+            <text>No hay clientes que coincidan con la búsqueda.</text>
+        }
+        else
+        {
+            <text>Todavía no hay clientes. <a asp-action="Create">Registra el primero.</a></text>
+        }
+    </p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Cliente</th>
+                    <th>Teléfono</th>
+                    <th>Correo</th>
+                    <th>Estado</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Model.Clientes)
+                {
+                    <tr class="@(c.Activo ? "" : "table-secondary")">
+                        <td>
+                            <a asp-action="Details" asp-route-id="@c.ClienteId">@c.NombreCompleto</a>
+                        </td>
+                        <td>@c.Telefono</td>
+                        <td>@c.Correo</td>
+                        <td>
+                            @if (c.Activo)
+                            {
+                                <span class="badge bg-success">Activo</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Inactivo</span>
+                            }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Edit" asp-route-id="@c.ClienteId"
+                               class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil me-1"></i>Editar
+                            </a>
+
+                            <form asp-action="CambiarEstado" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@c.ClienteId" />
+                                <input type="hidden" name="activo" value="@(c.Activo ? "false" : "true")" />
+                                @if (c.Activo)
+                                {
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"
+                                            onclick="return confirm('¿Desactivar este cliente?');">
+                                        <i class="bi bi-person-x me-1"></i>Desactivar
+                                    </button>
+                                }
+                                else
+                                {
+                                    <button type="submit" class="btn btn-sm btn-outline-success">
+                                        <i class="bi bi-person-check me-1"></i>Reactivar
+                                    </button>
+                                }
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <p class="text-muted small">
+        Se muestran hasta 100 resultados. Usa el buscador para acotar la lista.
+    </p>
+}

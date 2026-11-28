@@ -1,0 +1,19 @@
+﻿@* Uso desde un controlador:
+   TempData["Exito"] = "Cliente guardado.";
+   TempData["Error"] = ex.Message;   // por ejemplo, el mensaje de un SP (errores 50001 a 50003) *@
+
+@if (TempData["Exito"] is string mensajeExito)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @mensajeExito
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+}
+
+@if (TempData["Error"] is string mensajeError)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @mensajeError
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+}

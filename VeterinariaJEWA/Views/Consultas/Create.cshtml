@@ -1,0 +1,74 @@
+@using JEWA.Web.Models
+@model ConsultaCrearViewModel
+@{
+    ViewData["Title"] = "Nueva consulta";
+    var mascota = (MascotaOpcion)ViewBag.Mascota;
+}
+
+<h1 class="h3 mb-1">Nueva consulta</h1>
+<p class="text-muted mb-3">Paso 2 de 2: registra la atención. Después podrás agregar más diagnósticos, tratamientos y medicamentos.</p>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between gap-2">
+            <div>
+                <div class="fs-5 fw-semibold">@mascota.Nombre</div>
+                <div class="text-muted">@mascota.Especie, @mascota.Raza · @mascota.SexoTexto</div>
+            </div>
+            <div class="text-md-end">
+                <div class="text-muted small">Dueño</div>
+                <div>@mascota.Cliente</div>
+            </div>
+        </div>
+        @if (!mascota.Activo)
+        {
+            <div class="alert alert-warning mt-3 mb-0">
+                Esta mascota está inactiva. Reactívala antes de registrarle una consulta.
+            </div>
+        }
+        <div class="mt-2">
+            <a asp-action="SeleccionarMascota">Cambiar de mascota</a>
+        </div>
+    </div>
+</div>
+
+<form asp-action="Create" method="post">
+    <input type="hidden" asp-for="MascotaId" />
+    <input type="hidden" asp-for="CitaId" />
+
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-md-6">
+            <label asp-for="VeterinarioId" class="form-label"></label>
+            <select asp-for="VeterinarioId" asp-items="ViewBag.Veterinarios" class="form-select">
+                <option value="">Selecciona un veterinario</option>
+            </select>
+            <span asp-validation-for="VeterinarioId" class="text-danger"></span>
+        </div>
+    </div>
+
+    <partial name="_Datos" model="Model" />
+
+    <h2 class="h5 mt-4 mb-1">Diagnóstico y tratamiento</h2>
+    <p class="text-muted small mb-3">Opcionales. Puedes agregar más después, desde el detalle de la consulta.</p>
+
+    <div class="row g-3">
+        <div class="col-12">
+            <label asp-for="Diagnostico" class="form-label"></label>
+            <textarea asp-for="Diagnostico" class="form-control" rows="2" maxlength="500"></textarea>
+            <span asp-validation-for="Diagnostico" class="text-danger"></span>
+        </div>
+
+        <div class="col-12">
+            <label asp-for="Tratamiento" class="form-label"></label>
+            <textarea asp-for="Tratamiento" class="form-control" rows="2" maxlength="500"></textarea>
+            <span asp-validation-for="Tratamiento" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Guardar consulta</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+    </div>
+</form>

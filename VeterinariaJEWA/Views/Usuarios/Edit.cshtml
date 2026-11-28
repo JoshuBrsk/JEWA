@@ -1,0 +1,31 @@
+@model JEWA.Web.Models.UsuarioEditarViewModel
+@{
+    ViewData["Title"] = "Editar usuario";
+}
+
+<h1 class="h3 mb-3">Editar usuario</h1>
+
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="UsuarioId" />
+
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="NombreUsuario" class="form-label"></label>
+            <input asp-for="NombreUsuario" class="form-control" disabled />
+            <div class="form-text">El nombre de usuario no se puede cambiar.</div>
+        </div>
+
+        <partial name="_Form" model="Model" />
+    </div>
+
+    <div class="mt-4">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Guardar cambios</button>
+        <a asp-action="Details" asp-route-id="@Model.UsuarioId" class="btn btn-outline-secondary">Cancelar</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

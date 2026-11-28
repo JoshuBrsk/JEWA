@@ -1,0 +1,34 @@
+@* Campos compartidos por Create y Edit.
+   Se dibujan dentro de un <div class="row g-3"> que abre la vista que lo llama. *@
+@model JEWA.Web.Models.MascotaBaseViewModel
+
+<div class="col-md-6">
+    <label asp-for="Nombre" class="form-label"></label>
+    <input asp-for="Nombre" class="form-control" maxlength="50" autocomplete="off" />
+    <span asp-validation-for="Nombre" class="text-danger"></span>
+</div>
+
+<div class="col-md-6">
+    <label asp-for="Sexo" class="form-label"></label>
+    <select asp-for="Sexo" class="form-select">
+        <option value="">Selecciona el sexo</option>
+        <option value="M">Macho</option>
+        <option value="H">Hembra</option>
+    </select>
+    <span asp-validation-for="Sexo" class="text-danger"></span>
+</div>
+
+<div class="col-md-6">
+    <label asp-for="RazaId" class="form-label"></label>
+    <select asp-for="RazaId" asp-items="Model.Razas" class="form-select">
+        <option value="">Selecciona una raza</option>
+    </select>
+    <span asp-validation-for="RazaId" class="text-danger"></span>
+</div>
+
+<div class="col-md-6">
+    <label asp-for="FechaNacimiento" class="form-label"></label>
+    <input asp-for="FechaNacimiento" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+    <div class="form-text">Opcional. No puede ser una fecha futura.</div>
+    <span asp-validation-for="FechaNacimiento" class="text-danger"></span>
+</div>

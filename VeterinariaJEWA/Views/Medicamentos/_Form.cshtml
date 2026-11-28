@@ -1,0 +1,33 @@
+@* Campos compartidos por Create y Edit *@
+@model JEWA.Web.Models.Medicamento
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+<div class="row g-3">
+    <div class="col-12">
+        <label asp-for="Nombre" class="form-label"></label>
+        <input asp-for="Nombre" class="form-control" maxlength="100" autofocus />
+        <span asp-validation-for="Nombre" class="text-danger"></span>
+    </div>
+
+    @if (Model.ProductoId == 0)
+    {
+        <div class="col-md-4">
+            <label asp-for="StockInicial" class="form-label"></label>
+            <input asp-for="StockInicial" class="form-control" min="0" max="100000" />
+            <span asp-validation-for="StockInicial" class="text-danger"></span>
+        </div>
+    }
+
+    <div class="col-md-4">
+        <label asp-for="StockMinimo" class="form-label"></label>
+        <input asp-for="StockMinimo" class="form-control" min="0" max="100000" />
+        <span asp-validation-for="StockMinimo" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="Precio" class="form-label"></label>
+        <input asp-for="Precio" class="form-control" inputmode="decimal" />
+        <span asp-validation-for="Precio" class="text-danger"></span>
+    </div>
+</div>

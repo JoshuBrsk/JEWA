@@ -1,0 +1,69 @@
+﻿@using System.Globalization
+@using System.Security.Claims
+@{
+    ViewData["Title"] = "Inicio";
+
+    var usuario = User.Identity?.Name ?? "";
+    var rol = User.FindFirst(ClaimTypes.Role)?.Value ?? "";
+    var esAdmin = User.IsInRole("Administrador");
+    var puedeEditar = esAdmin || User.IsInRole("Recepcionista");
+    var clinico = esAdmin || User.IsInRole("Veterinario");   // la recepcionista no ve el detalle clínico
+
+    // Fecha de hoy en español (si el equipo no tiene la cultura, usa dd/MM/yyyy)
+    string hoy;
+    try { hoy = DateTime.Now.ToString("dddd, d 'de' MMMM 'de' yyyy", new CultureInfo("es-NI")); }
+    catch (CultureNotFoundException) { hoy = DateTime.Now.ToString("dd/MM/yyyy"); }
+    hoy = char.ToUpper(hoy[0]) + hoy.Substring(1);
+
+    // (Controlador, Título, Descripción, Icono, ¿Se muestra a este rol?)
+    // Para agregar un módulo nuevo basta con añadir una línea aquí.
+    var modulos = new (string Controlador, string Titulo, string Descripcion, string Icono, bool Visible)[]
+    {
+        ("Clientes",  "Clientes",  "Registro y búsqueda de los dueños de mascotas.",   "bi-people",           true),
+        ("Mascotas",  "Mascotas",  "Fichas de las mascotas y su dueño.",               "bi-heart",            true),
+        ("Citas",     "Citas",     "Agenda de la clínica por veterinario.",            "bi-calendar-check",   true),
+        ("Consultas", "Consultas", "Expediente clínico: diagnósticos y tratamientos.", "bi-clipboard2-pulse", clinico),
+        ("Usuarios",  "Usuarios",  "Cuentas de acceso y roles del sistema.",           "bi-person-gear",      esAdmin)
+    };
+}
+
+<div class="mb-4">
+    <h1 class="h3 mb-1">Hola, @usuario</h1>
+    <p class="text-muted mb-0">@hoy <span class="role-tag ms-2">@rol</span></p>
+</div>
+
+@if (puedeEditar)
+{
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <a asp-controller="Clientes" asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>Nuevo cliente
+        </a>
+        <a asp-controller="Mascotas" asp-action="Create" class="btn btn-outline-primary">
+            <i class="bi bi-plus-lg me-1"></i>Nueva mascota
+        </a>
+    </div>
+}
+
+<h2 class="h5 mb-3">Módulos</h2>
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+    @foreach (var m in modulos.Where(x => x.Visible))
+    {
+        <div class="col">
+            <div class="card h-100 bg-white home-card">
+                <div class="card-body d-flex gap-3 align-items-start">
+                    <span class="brand-mark flex-shrink-0">
+                        <i class="bi @m.Icono"></i>
+                    </span>
+                    <div>
+                        <h3 class="h6 mb-1">
+                            <a asp-controller="@m.Controlador" asp-action="Index"
+                               class="stretched-link text-decoration-none">@m.Titulo</a>
+                        </h3>
+                        <p class="small text-muted mb-0">@m.Descripcion</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

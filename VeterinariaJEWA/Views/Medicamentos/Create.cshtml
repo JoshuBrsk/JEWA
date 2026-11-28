@@ -1,0 +1,15 @@
+@model JEWA.Web.Models.Medicamento
+@{
+    ViewData["Title"] = "Nuevo medicamento";
+}
+
+<h1 class="h3 mb-3">Nuevo medicamento</h1>
+
+<form asp-action="Create" method="post">
+    <partial name="_Form" model="Model" />
+
+    <div class="mt-4">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Guardar medicamento</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+    </div>
+</form>

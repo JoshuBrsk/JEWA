@@ -1,0 +1,131 @@
+@model JEWA.Web.Models.ConsultaIndexViewModel
+@{
+    var esHistorial = Model.MascotaId is not null;
+    var titulo = esHistorial ? "Historial clínico de " + Model.MascotaNombre : "Consultas";
+    var desdeTexto = Model.Desde?.ToString("yyyy-MM-dd");
+    var hastaTexto = Model.Hasta?.ToString("yyyy-MM-dd");
+    var hayFiltro = !string.IsNullOrWhiteSpace(Model.Texto) || Model.Desde is not null || Model.Hasta is not null;
+    ViewData["Title"] = titulo;
+}
+
+@* Los mensajes de TempData (Exito / Error) los muestra _Alertas desde el layout. *@
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-0">@titulo</h1>
+        @if (esHistorial)
+        {
+            <div class="text-muted">Dueño: @Model.ClienteNombre</div>
+        }
+    </div>
+    <div class="d-flex gap-2">
+        @if (esHistorial)
+        {
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>Todas las consultas
+            </a>
+            <a asp-action="Create" asp-route-mascotaId="@Model.MascotaId" class="btn btn-primary">
+                <i class="bi bi-plus-lg me-1"></i>Nueva consulta
+            </a>
+        }
+        else
+        {
+            <a asp-action="SeleccionarMascota" class="btn btn-primary">
+                <i class="bi bi-plus-lg me-1"></i>Nueva consulta
+            </a>
+        }
+    </div>
+</div>
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+<form asp-action="Index" method="get" class="row g-2 mb-4">
+    @if (esHistorial)
+    {
+        <input type="hidden" name="mascotaId" value="@Model.MascotaId" />
+    }
+    <div class="col-lg-4">
+        <input type="search" name="texto" value="@Model.Texto" maxlength="100"
+               class="form-control" aria-label="Buscar consultas"
+               placeholder="Buscar por mascota, dueño, veterinario o motivo" />
+    </div>
+    <div class="col-auto">
+        <div class="input-group">
+            <span class="input-group-text">Desde</span>
+            <input type="date" name="desde" value="@desdeTexto" class="form-control" />
+        </div>
+    </div>
+    <div class="col-auto">
+        <div class="input-group">
+            <span class="input-group-text">Hasta</span>
+            <input type="date" name="hasta" value="@hastaTexto" class="form-control" />
+        </div>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-secondary">
+            <i class="bi bi-search me-1"></i>Buscar
+        </button>
+        <a asp-action="Index" asp-route-mascotaId="@Model.MascotaId" class="btn btn-link">Limpiar</a>
+    </div>
+</form>
+
+@if (Model.Consultas.Count == 0)
+{
+    <p class="text-muted">
+        @if (hayFiltro)
+        {
+            <text>No hay consultas que coincidan con la búsqueda.</text>
+        }
+        else if (esHistorial)
+        {
+            <text>Esta mascota todavía no tiene consultas. <a asp-action="Create" asp-route-mascotaId="@Model.MascotaId">Registra la primera.</a></text>
+        }
+        else
+        {
+            <text>Todavía no hay consultas. <a asp-action="SeleccionarMascota">Registra la primera.</a></text>
+        }
+    </p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Mascota</th>
+                    <th>Dueño</th>
+                    <th>Veterinario</th>
+                    <th>Motivo</th>
+                    <th>Diagnóstico</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Model.Consultas)
+                {
+                    <tr>
+                        <td class="text-nowrap">@(c.Fecha.ToString("dd/MM/yyyy HH:mm"))</td>
+                        <td>
+                            <a asp-action="Index" asp-route-mascotaId="@c.MascotaId">@c.Mascota</a>
+                        </td>
+                        <td>@c.Cliente</td>
+                        <td>@c.Veterinario</td>
+                        <td>@c.Motivo</td>
+                        <td>@(string.IsNullOrWhiteSpace(c.Diagnostico) ? "—" : c.Diagnostico)</td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Details" asp-route-id="@c.ConsultaId"
+                               class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye me-1"></i>Ver
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <p class="text-muted small">
+        Se muestran hasta 100 consultas, de la más reciente a la más antigua.
+    </p>
+}

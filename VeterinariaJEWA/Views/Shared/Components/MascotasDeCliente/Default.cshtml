@@ -1,0 +1,46 @@
+@model JEWA.Web.Models.MascotasDeClienteViewModel
+@{
+    var puedeEditar = User.IsInRole("Administrador") || User.IsInRole("Recepcionista");
+}
+
+<div class="d-flex justify-content-between align-items-center mt-4 mb-2">
+    <h2 class="h5 mb-0">Mascotas</h2>
+    @if (puedeEditar && Model.ClienteActivo)
+    {
+        <a asp-controller="Mascotas" asp-action="Create" asp-route-clienteId="@Model.ClienteId"
+           class="btn btn-sm btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>Registrar mascota
+        </a>
+    }
+</div>
+
+@if (Model.Mascotas.Count == 0)
+{
+    <p class="text-muted">Este cliente todavía no tiene mascotas activas registradas.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Mascota</th>
+                    <th>Especie / raza</th>
+                    <th>Sexo</th>
+                    <th>Edad</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var m in Model.Mascotas)
+                {
+                    <tr>
+                        <td><a asp-controller="Mascotas" asp-action="Details" asp-route-id="@m.MascotaId">@m.Nombre</a></td>
+                        <td>@m.Especie · @m.Raza</td>
+                        <td>@m.SexoTexto</td>
+                        <td>@m.Edad</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

@@ -1,0 +1,78 @@
+@model JEWA.Web.Models.Mascota
+@{
+    ViewData["Title"] = Model.Nombre;
+    var puedeEditar = User.IsInRole("Administrador") || User.IsInRole("Recepcionista");
+}
+
+@* El mensaje de éxito al crear/editar lo muestra _Alertas desde el layout. *@
+
+<div class="d-flex align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">@Model.Nombre</h1>
+    @if (Model.Activo)
+    {
+        <span class="badge bg-success">Activa</span>
+    }
+    else
+    {
+        <span class="badge bg-secondary">Inactiva</span>
+    }
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">Dueño</dt>
+    <dd class="col-sm-9">
+        <a asp-controller="Clientes" asp-action="Details" asp-route-id="@Model.ClienteId">@Model.Cliente</a>
+    </dd>
+
+    <dt class="col-sm-3">Especie</dt>
+    <dd class="col-sm-9">@Model.Especie</dd>
+
+    <dt class="col-sm-3">Raza</dt>
+    <dd class="col-sm-9">@Model.Raza</dd>
+
+    <dt class="col-sm-3">Sexo</dt>
+    <dd class="col-sm-9">@Model.SexoTexto</dd>
+
+    <dt class="col-sm-3">Fecha de nacimiento</dt>
+    <dd class="col-sm-9">
+        @if (Model.FechaNacimiento is null)
+        {
+            <text>Sin fecha registrada</text>
+        }
+        else
+        {
+            <text>@Model.FechaNacimiento.Value.ToString("dd/MM/yyyy") (@Model.Edad)</text>
+        }
+    </dd>
+</dl>
+
+<div class="mt-4 d-flex flex-wrap gap-2">
+    @if (puedeEditar)
+    {
+        <a asp-action="Edit" asp-route-id="@Model.MascotaId" class="btn btn-primary">
+            <i class="bi bi-pencil me-1"></i>Editar
+        </a>
+
+        <form asp-action="CambiarEstado" method="post" class="d-inline">
+            <input type="hidden" name="id" value="@Model.MascotaId" />
+            <input type="hidden" name="activo" value="@(Model.Activo ? "false" : "true")" />
+            @if (Model.Activo)
+            {
+                <button type="submit" class="btn btn-outline-danger"
+                        onclick="return confirm('¿Desactivar esta mascota?');">
+                    <i class="bi bi-x-circle me-1"></i>Desactivar
+                </button>
+            }
+            else
+            {
+                <button type="submit" class="btn btn-outline-success">
+                    <i class="bi bi-check-circle me-1"></i>Reactivar
+                </button>
+            }
+        </form>
+    }
+
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Volver al listado
+    </a>
+</div>

@@ -1,0 +1,66 @@
+@model JEWA.Web.Models.Usuario
+@{
+    ViewData["Title"] = Model.NombreUsuario;
+    var esElMismo = (ViewData["UsuarioActualId"] as int?) == Model.UsuarioId;
+}
+
+@* El mensaje de éxito al crear/editar lo muestra _Alertas desde el layout. *@
+
+<div class="d-flex align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">@Model.NombreUsuario</h1>
+    @if (Model.Activo)
+    {
+        <span class="badge bg-success">Activo</span>
+    }
+    else
+    {
+        <span class="badge bg-secondary">Inactivo</span>
+    }
+    @if (esElMismo)
+    {
+        <span class="text-muted small">(tú)</span>
+    }
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">Correo</dt>
+    <dd class="col-sm-9">@Model.Correo</dd>
+
+    <dt class="col-sm-3">Rol</dt>
+    <dd class="col-sm-9">@Model.Rol</dd>
+</dl>
+
+<div class="mt-4 d-flex flex-wrap gap-2">
+    <a asp-action="Edit" asp-route-id="@Model.UsuarioId" class="btn btn-primary">
+        <i class="bi bi-pencil me-1"></i>Editar
+    </a>
+
+    <a asp-action="CambiarContrasena" asp-route-id="@Model.UsuarioId" class="btn btn-outline-primary">
+        <i class="bi bi-key me-1"></i>Cambiar contraseña
+    </a>
+
+    @if (!esElMismo)
+    {
+        <form asp-action="CambiarEstado" method="post" class="d-inline">
+            <input type="hidden" name="id" value="@Model.UsuarioId" />
+            <input type="hidden" name="activo" value="@(Model.Activo ? "false" : "true")" />
+            @if (Model.Activo)
+            {
+                <button type="submit" class="btn btn-outline-danger"
+                        onclick="return confirm('¿Desactivar este usuario? Ya no podrá iniciar sesión.');">
+                    <i class="bi bi-person-x me-1"></i>Desactivar
+                </button>
+            }
+            else
+            {
+                <button type="submit" class="btn btn-outline-success">
+                    <i class="bi bi-person-check me-1"></i>Reactivar
+                </button>
+            }
+        </form>
+    }
+
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Volver al listado
+    </a>
+</div>

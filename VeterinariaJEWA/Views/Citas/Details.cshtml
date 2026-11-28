@@ -1,0 +1,74 @@
+@model JEWA.Web.Models.CitaItem
+@{
+    ViewData["Title"] = "Cita de " + Model.Mascota;
+    var puedeAtender = User.IsInRole("Administrador") || User.IsInRole("Veterinario");
+}
+
+<div class="d-flex align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Cita de @Model.Mascota</h1>
+    <span class="badge @(Model.Estado == "Atendida" ? "bg-success" : Model.Estado == "Cancelada" ? "bg-secondary" : "bg-primary")">@Model.Estado</span>
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">Fecha y hora</dt>
+    <dd class="col-sm-9">@Model.FechaHora.ToString("dd/MM/yyyy HH:mm")</dd>
+
+    <dt class="col-sm-3">Tipo</dt>
+    <dd class="col-sm-9">@Model.Tipo</dd>
+
+    <dt class="col-sm-3">Veterinario</dt>
+    <dd class="col-sm-9">@Model.Veterinario</dd>
+
+    <dt class="col-sm-3">Cliente</dt>
+    <dd class="col-sm-9">@Model.Cliente (@Model.Telefono)</dd>
+
+    <dt class="col-sm-3">Motivo</dt>
+    <dd class="col-sm-9">@(string.IsNullOrEmpty(Model.Motivo) ? "Sin motivo" : Model.Motivo)</dd>
+</dl>
+
+<div class="mt-4 d-flex flex-wrap gap-2">
+    @if (Model.Pendiente)
+    {
+        if (puedeAtender)
+        {
+            <a asp-controller="Consultas" asp-action="Create"
+               asp-route-mascotaId="@Model.MascotaId" asp-route-citaId="@Model.CitaId"
+               class="btn btn-success">
+                <i class="bi bi-clipboard-check me-1"></i>Atender
+            </a>
+        }
+
+        <a asp-action="Edit" asp-route-id="@Model.CitaId" class="btn btn-primary">
+            <i class="bi bi-pencil me-1"></i>Editar
+        </a>
+
+        <form asp-action="CambiarEstado" method="post">
+            <input type="hidden" name="id" value="@Model.CitaId" />
+            <input type="hidden" name="cancelar" value="true" />
+            <button type="submit" class="btn btn-outline-danger"
+                    onclick="return confirm('¿Cancelar esta cita?');">
+                <i class="bi bi-x-circle me-1"></i>Cancelar cita
+            </button>
+        </form>
+    }
+    else if (Model.Estado == "Cancelada")
+    {
+        <form asp-action="CambiarEstado" method="post">
+            <input type="hidden" name="id" value="@Model.CitaId" />
+            <input type="hidden" name="cancelar" value="false" />
+            <button type="submit" class="btn btn-outline-success">
+                <i class="bi bi-arrow-counterclockwise me-1"></i>Reactivar
+            </button>
+        </form>
+    }
+    else if (Model.ConsultaId is not null && puedeAtender)
+    {
+        <a asp-controller="Consultas" asp-action="Details" asp-route-id="@Model.ConsultaId" class="btn btn-primary">
+            <i class="bi bi-clipboard me-1"></i>Ver consulta
+        </a>
+    }
+
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Volver al listado
+    </a>
+</div>

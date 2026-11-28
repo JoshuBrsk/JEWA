@@ -1,0 +1,27 @@
+@using JEWA.Web.Models
+@model ConsultaEditarViewModel
+@{
+    ViewData["Title"] = "Editar consulta";
+    var consulta = (ConsultaDetalle)ViewBag.Consulta;
+    var fecha = consulta.Fecha.ToString("dd/MM/yyyy HH:mm");
+}
+
+<h1 class="h3 mb-1">Editar consulta #@Model.ConsultaId</h1>
+<p class="text-muted mb-4">
+    Mascota: <strong>@consulta.Mascota</strong> · Veterinario: @consulta.Veterinario · @fecha
+    <br />
+    <span class="small">La mascota, el veterinario y la fecha no se pueden cambiar.</span>
+</p>
+
+<form asp-action="Edit" asp-route-id="@Model.ConsultaId" method="post">
+    <input type="hidden" asp-for="ConsultaId" />
+
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <partial name="_Datos" model="Model" />
+
+    <div class="mt-4">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Guardar cambios</button>
+        <a asp-action="Details" asp-route-id="@Model.ConsultaId" class="btn btn-outline-secondary">Cancelar</a>
+    </div>
+</form>

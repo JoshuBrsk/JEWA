@@ -1,0 +1,43 @@
+﻿@{
+    var actual = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var esAdmin = User.IsInRole("Administrador");
+    var esVet = User.IsInRole("Veterinario");
+    var clinico = esAdmin || esVet;   // la recepcionista no ve el detalle clínico
+
+    // (Grupo, Controlador, Texto, Icono, ¿Se muestra?)
+    // Para agregar una opción nueva basta con añadir una línea aquí.
+    var menu = new (string Grupo, string Controlador, string Texto, string Icono, bool Visible)[]
+    {
+        ("",               "Home",      "Inicio",           "bi-house",            true),
+        ("",               "Clientes",  "Clientes",         "bi-people",           true),
+        ("",               "Mascotas",  "Mascotas",         "bi-heart",            true),
+        ("",               "Citas",     "Citas",            "bi-calendar-check",   true),
+
+        ("Clínico",        "Consultas", "Consultas",        "bi-clipboard2-pulse", clinico),
+
+        ("Administración", "Usuarios",  "Usuarios y roles", "bi-person-gear",      esAdmin)
+    };
+}
+
+<ul class="menu">
+    @foreach (var grupo in menu.Where(m => m.Visible).GroupBy(m => m.Grupo))
+    {
+        if (grupo.Key != "")
+        {
+            <li class="menu-group">@grupo.Key</li>
+        }
+
+        foreach (var m in grupo)
+        {
+            var activo = string.Equals(actual, m.Controlador, StringComparison.OrdinalIgnoreCase);
+            <li>
+                <a class="menu-link @(activo ? "active" : "")"
+                   asp-controller="@m.Controlador" asp-action="Index"
+                   aria-current="@(activo ? "page" : null)">
+                    <i class="bi @m.Icono"></i>
+                    <span>@m.Texto</span>
+                </a>
+            </li>
+        }
+    }
+</ul>

@@ -1,0 +1,100 @@
+@model JEWA.Web.Models.MedicamentoDetalleViewModel
+@{
+    var m = Model.Medicamento;
+    ViewData["Title"] = m.Nombre;
+}
+
+<div class="d-flex align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">@m.Nombre</h1>
+    @if (m.Activo)
+    {
+        <span class="badge bg-success">Activo</span>
+    }
+    else
+    {
+        <span class="badge bg-secondary">Inactivo</span>
+    }
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">Stock</dt>
+    <dd class="col-sm-9">
+        @m.Stock
+        @if (m.StockBajo)
+        {
+            <span class="badge bg-warning text-dark ms-1">Bajo</span>
+        }
+    </dd>
+
+    <dt class="col-sm-3">Stock mínimo</dt>
+    <dd class="col-sm-9">@m.StockMinimo</dd>
+
+    <dt class="col-sm-3">Precio</dt>
+    <dd class="col-sm-9">@m.Precio?.ToString("N2")</dd>
+</dl>
+
+@if (m.Activo)
+{
+    <h2 class="h5 mt-4">Ajustar stock</h2>
+    <form asp-action="AjustarStock" method="post" class="row g-2 mb-4">
+        <input type="hidden" name="id" value="@m.ProductoId" />
+        <div class="col-auto">
+            <select name="tipo" class="form-select" aria-label="Tipo de movimiento">
+                <option value="E">Entrada</option>
+                <option value="S">Salida</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <input type="number" name="cantidad" min="1" max="100000" required
+                   class="form-control" placeholder="Cantidad" aria-label="Cantidad" />
+        </div>
+        <div class="col-md-5">
+            <input type="text" name="motivo" minlength="3" maxlength="200" required
+                   class="form-control" placeholder="Motivo (ej. compra, vencido)" aria-label="Motivo" />
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-outline-primary">Registrar</button>
+        </div>
+    </form>
+}
+
+<h2 class="h5">Últimos movimientos</h2>
+@if (Model.Movimientos.Count == 0)
+{
+    <p class="text-muted">Sin movimientos.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-sm align-middle">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Tipo</th>
+                    <th>Cantidad</th>
+                    <th>Motivo</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var mv in Model.Movimientos)
+                {
+                    <tr>
+                        <td>@mv.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@(mv.Tipo == "E" ? "Entrada" : "Salida")</td>
+                        <td>@mv.Cantidad</td>
+                        <td>@mv.Motivo</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<div class="mt-4">
+    <a asp-action="Edit" asp-route-id="@m.ProductoId" class="btn btn-primary">
+        <i class="bi bi-pencil me-1"></i>Editar
+    </a>
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Volver al listado
+    </a>
+</div>

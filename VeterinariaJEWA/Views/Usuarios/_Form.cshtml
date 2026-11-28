@@ -1,0 +1,17 @@
+@* Campos compartidos por Create y Edit.
+   Se dibujan dentro de un <div class="row g-3"> que abre la vista que lo llama. *@
+@model JEWA.Web.Models.UsuarioBaseViewModel
+
+<div class="col-md-6">
+    <label asp-for="Correo" class="form-label"></label>
+    <input asp-for="Correo" type="email" class="form-control" maxlength="100" autocomplete="off" />
+    <span asp-validation-for="Correo" class="text-danger"></span>
+</div>
+
+<div class="col-md-6">
+    <label asp-for="RolId" class="form-label"></label>
+    <select asp-for="RolId" asp-items="Model.Roles" class="form-select">
+        <option value="">Selecciona un rol</option>
+    </select>
+    <span asp-validation-for="RolId" class="text-danger"></span>
+</div>

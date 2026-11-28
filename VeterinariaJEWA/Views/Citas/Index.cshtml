@@ -1,0 +1,95 @@
+@model JEWA.Web.Models.CitaIndexViewModel
+@{
+    ViewData["Title"] = "Citas";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Citas</h1>
+    <a asp-action="SeleccionarMascota" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-1"></i>Nueva cita
+    </a>
+</div>
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+<form asp-action="Index" method="get" class="row g-2 mb-4">
+    <div class="col-md-4">
+        <input type="search" name="texto" value="@Model.Texto" maxlength="100"
+               class="form-control" aria-label="Buscar citas"
+               placeholder="Mascota, cliente, veterinario o motivo" />
+    </div>
+    <div class="col-auto">
+        <input type="date" name="desde" value="@(Model.Desde?.ToString("yyyy-MM-dd"))"
+               class="form-control" aria-label="Desde" />
+    </div>
+    <div class="col-auto">
+        <input type="date" name="hasta" value="@(Model.Hasta?.ToString("yyyy-MM-dd"))"
+               class="form-control" aria-label="Hasta" />
+    </div>
+    <div class="col-auto">
+        <select name="estado" class="form-select" aria-label="Estado">
+            <option value="">Todos los estados</option>
+            <option value="Programada" selected="@(Model.Estado == "Programada")">Programada</option>
+            <option value="Atendida" selected="@(Model.Estado == "Atendida")">Atendida</option>
+            <option value="Cancelada" selected="@(Model.Estado == "Cancelada")">Cancelada</option>
+        </select>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-secondary">
+            <i class="bi bi-search me-1"></i>Buscar
+        </button>
+        <a asp-action="Index" class="btn btn-link">Limpiar</a>
+    </div>
+</form>
+
+@if (Model.Citas.Count == 0)
+{
+    <p class="text-muted">No hay citas para los filtros elegidos.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Fecha y hora</th>
+                    <th>Mascota</th>
+                    <th>Cliente</th>
+                    <th>Veterinario</th>
+                    <th>Tipo</th>
+                    <th>Estado</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Model.Citas)
+                {
+                    <tr class="@(c.Estado == "Cancelada" ? "table-secondary" : "")">
+                        <td class="text-nowrap">
+                            <a asp-action="Details" asp-route-id="@c.CitaId">@c.FechaHora.ToString("dd/MM/yyyy HH:mm")</a>
+                        </td>
+                        <td>@c.Mascota</td>
+                        <td>@c.Cliente</td>
+                        <td>@c.Veterinario</td>
+                        <td>@c.Tipo</td>
+                        <td>
+                            <span class="badge @(c.Estado == "Atendida" ? "bg-success" : c.Estado == "Cancelada" ? "bg-secondary" : "bg-primary")">@c.Estado</span>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            @if (c.Pendiente)
+                            {
+                                <a asp-action="Edit" asp-route-id="@c.CitaId" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-pencil me-1"></i>Editar
+                                </a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <p class="text-muted small">
+        Se muestran hasta 100 resultados. Usa los filtros para acotar la lista.
+    </p>
+}
