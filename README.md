@@ -5,16 +5,31 @@ Aplicación web ASP.NET Core MVC para la gestión de una clínica veterinaria.
 ## Requisitos
 
 - .NET 10 SDK
-- SQL Server con el esquema y los procedimientos almacenados que necesita la aplicación
+- Acceso a la base de datos SQL Server alojada en MonsterASP.NET
 
-
-## Ejecutar
+## Ejecución local
 
 Desde la carpeta del repositorio:
 
-```powershell
+```bash
 dotnet restore .\VeterinariaJEWA.slnx
 dotnet run --project .\VeterinariaJEWA\VeterinariaJEWA.csproj
 ```
 
-Antes de usar la aplicación, prepara la base de datos con los scripts SQL correspondientes. `VeterinariaJEWA/SQL/Citas_y_Medicamentos.sql` crea los procedimientos de citas y medicamentos; verifica que el catálogo seleccionado por el script coincida con la base a la que apunta la cadena de conexión.
+## Base de datos
+
+La base de datos utilizada por la aplicación ya se encuentra creada y alojada en MonsterASP.NET.
+
+Si es necesario consultar o modificar la estructura, procedimientos almacenados o datos del sistema, debe iniciarse sesión en la plataforma MonsterASP.NET con las credenciales correspondientes.
+
+La carpeta:
+
+```text
+VeterinariaJEWA/DB
+```
+
+contiene los scripts SQL relacionados con la base de datos del proyecto.
+
+## Despliegue
+
+La aplicación web y la base de datos SQL Server se encuentran alojadas en MonsterASP.NET.
