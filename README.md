@@ -7,15 +7,6 @@ Aplicación web ASP.NET Core MVC para la gestión de una clínica veterinaria.
 - .NET 10 SDK
 - SQL Server con el esquema y los procedimientos almacenados que necesita la aplicación
 
-## Configuración local
-
-La cadena de conexión no se guarda en el repositorio. Configúrala con .NET User Secrets desde la carpeta del proyecto:
-
-```powershell
-dotnet user-secrets set "ConnectionStrings:Default" "<cadena de conexión de SQL Server>" --project .\VeterinariaJEWA\VeterinariaJEWA.csproj
-```
-
-Para un entorno desplegado, configura la variable de entorno `ConnectionStrings__Default` con la cadena de conexión del servidor. No publiques credenciales ni archivos de perfiles de publicación.
 
 ## Ejecutar
 
