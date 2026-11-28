@@ -2,6 +2,49 @@
 
 Aplicación web ASP.NET Core MVC para la gestión de una clínica veterinaria.
 
+## Manual de uso
+
+### Iniciar sesión
+
+1. Abrir la dirección de la aplicación.
+2. Introducir el usuario o correo electrónico.
+3. Introducir la contraseña.
+4. Presionar **Iniciar sesión**.
+5. Acceder al menú principal.
+
+### Registrar un cliente
+
+1. Abrir el módulo **Clientes**.
+2. Seleccionar **Nuevo** o **Crear**.
+3. Completar los datos solicitados.
+4. Guardar el registro.
+
+### Registrar una mascota
+
+1. Abrir el módulo **Mascotas**.
+2. Seleccionar **Nueva mascota**.
+3. Elegir al propietario.
+4. Completar el nombre, especie, raza y demás datos.
+5. Guardar la información.
+
+### Agendar una cita
+
+1. Abrir el módulo **Citas**.
+2. Seleccionar **Nueva cita**.
+3. Seleccionar el cliente y la mascota.
+4. Seleccionar el veterinario.
+5. Indicar fecha, hora y motivo de la consulta.
+6. Guardar la cita.
+
+### Registrar una consulta
+
+1. Abrir el módulo **Consultas**.
+2. Buscar la mascota atendida.
+3. Completar la información clínica.
+4. Agregar el diagnóstico y tratamiento.
+5. Registrar los medicamentos utilizados.
+6. Guardar la consulta.
+
 ## Requisitos
 
 - .NET 10 SDK
@@ -34,6 +77,16 @@ contiene los scripts SQL relacionados con la base de datos del proyecto.
 
 La aplicación web y la base de datos SQL Server se encuentran alojadas en MonsterASP.NET.
 
-URL de acceso:
+### URL de acceso
 
 <http://jewa.runasp.net>
+
+## Tecnologías utilizadas
+
+- ASP.NET Core MVC
+- Entity Framework Core
+- SQL Server
+- Bootstrap
+- JavaScript
+- BCrypt.Net-Next
+- MonsterASP.NET
