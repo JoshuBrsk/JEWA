@@ -33,3 +33,7 @@ contiene los scripts SQL relacionados con la base de datos del proyecto.
 ## Despliegue
 
 La aplicación web y la base de datos SQL Server se encuentran alojadas en MonsterASP.NET.
+
+URL de acceso:
+
+<http://jewa.runasp.net/Usuarios>
