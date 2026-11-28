@@ -83,10 +83,15 @@ La aplicación web y la base de datos SQL Server se encuentran alojadas en Monst
 
 ## Tecnologías utilizadas
 
-- ASP.NET Core MVC
-- Entity Framework Core
-- SQL Server
-- Bootstrap
-- JavaScript
-- BCrypt.Net-Next
-- MonsterASP.NET
+- **C#**: lógica de la aplicación.
+- **ASP.NET Core MVC 10**: estructura de la aplicación web.
+- **Razor**: generación de las páginas HTML.
+- **Bootstrap**: diseño adaptable y componentes visuales.
+- **CSS**: estilos personalizados.
+- **JavaScript**: comportamiento interactivo en el cliente.
+- **SQL Server**: almacenamiento de la información.
+- **T-SQL**: creación de tablas, consultas y procedimientos almacenados.
+- **ADO.NET**: acceso a datos y ejecución de comandos SQL.
+- **BCrypt**: protección y almacenamiento seguro de contraseñas.
+- **Bootstrap Icons**: iconografía de la interfaz.
+- **MonsterASP.NET**: alojamiento de la aplicación y la base de datos.
